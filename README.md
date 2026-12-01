@@ -1,8 +1,36 @@
 # Neovim Configuration
 
-Leader key: **Space**
+Leader key: **Space** (`<leader>`)
 
-## General Mappings (`lua/nazri/remap.lua`)
+## Structure
+
+```text
+.
+├── init.lua                        # Entry point (loads lua/nazri/init.lua)
+└── lua/nazri/
+    ├── init.lua                    # Loads core config, bootstraps lazy.nvim, imports plugins
+    ├── config/
+    │   ├── options.lua             # Leader keys and vim.opt editor settings
+    │   ├── keymaps.lua             # Core non-plugin keymaps
+    │   └── autocmds.lua            # Core autocommands (transparency, Go save formatting)
+    └── plugins/                    # Auto-discovered by lazy.nvim
+        ├── colorscheme.lua         # rose-pine colorscheme
+        ├── completion.lua          # nvim-cmp + LuaSnip
+        ├── dap.lua                 # nvim-dap + nvim-dap-ui + nvim-dap-go
+        ├── git.lua                 # vim-fugitive
+        ├── harpoon.lua             # harpoon2
+        ├── lsp.lua                 # mason, mason-lspconfig, nvim-lspconfig, diagnostics
+        ├── telescope.lua           # telescope.nvim + picker keymaps
+        └── treesitter.lua          # nvim-treesitter
+```
+
+## How to Extend
+
+- **Add a plugin**: Create a new file in `lua/nazri/plugins/<name>.lua` returning a lazy.nvim plugin spec table. It is loaded automatically.
+- **Add an LSP server**: Add an entry to the `servers` table in `lua/nazri/plugins/lsp.lua`. Both `mason-lspconfig` installation and `vim.lsp` configuration use that single table.
+- **Add core options, keymaps, or autocommands**: Edit the matching file in `lua/nazri/config/`.
+
+## General Mappings (`lua/nazri/config/keymaps.lua`)
 
 | Key | Mode | Action |
 |---|---|---|
@@ -14,18 +42,20 @@ Leader key: **Space**
 | `<leader>y` | n | Yank line to system clipboard |
 | `<leader>y` | v | Yank selection to system clipboard |
 
-## Telescope (`after/plugin/telescope.lua`)
+## Telescope (`lua/nazri/plugins/telescope.lua`)
 
 | Key | Mode | Action |
 |---|---|---|
 | `<leader>ff` | n | Find files |
 | `<leader>fg` | n | Live grep |
+| `<leader>fs` | n | Live grep |
 | `<leader>fb` | n | List open buffers |
 | `<leader>fh` | n | Search help tags |
-| `<leader>fs` | n | Live grep (duplicate of fg) |
 | `<C-p>` | n | Find git-tracked files |
+| `<leader>dd` | n | Workspace diagnostics |
+| `<leader>df` | n | Current buffer diagnostics |
 
-## Harpoon (`lua/nazri/plugins.lua`)
+## Harpoon (`lua/nazri/plugins/harpoon.lua`)
 
 | Key | Mode | Action |
 |---|---|---|
@@ -36,15 +66,17 @@ Leader key: **Space**
 | `<C-n>` | n | Jump to Harpoon file 3 |
 | `<C-s>` | n | Jump to Harpoon file 4 |
 
-## Git (`lua/nazri/plugins.lua`)
+## Git (`lua/nazri/plugins/git.lua`)
 
 | Key | Mode | Action |
 |---|---|---|
 | `<leader>gs` | n | Open Git status (fugitive) |
 
-## LSP (`lua/nazri/lsp.lua`)
+## LSP (`lua/nazri/plugins/lsp.lua`)
 
-Buffer-local mappings (active when LSP server is attached):
+Configured servers: `pyright`, `lua_ls`, `gopls`, `rust_analyzer`, `ts_ls`.
+
+Buffer-local mappings (active when an LSP server attaches):
 
 | Key | Mode | Action |
 |---|---|---|
@@ -59,7 +91,7 @@ Buffer-local mappings (active when LSP server is attached):
 | `[d` | n | Previous diagnostic |
 | `]d` | n | Next diagnostic |
 
-## Completion (nvim-cmp)
+## Completion (`lua/nazri/plugins/completion.lua`)
 
 | Key | Mode | Action |
 |---|---|---|
@@ -69,13 +101,15 @@ Buffer-local mappings (active when LSP server is attached):
 | `<C-e>` | i | Cancel completion |
 | `<CR>` | i | Confirm completion |
 
-## Autocommands
+## Autocommands (`lua/nazri/config/autocmds.lua`)
 
 | Event | Pattern | Action |
 |---|---|---|
-| `BufWritePre` | `*.go` | Auto-organize imports and format on save |
+| `ColorScheme` | `*` | Keep `Normal`, `NormalFloat`, `FloatBorder`, `Pmenu` transparent |
+| `BufWritePre` | `*.go` | Auto-organize imports and format on save (`gopls`) |
+| `BufWritePre` | `*.rs` | Format on save (`rust_analyzer` / `rustfmt`) |
 
-## Debug (nvim-dap + nvim-dap-go)
+## Debug (`lua/nazri/plugins/dap.lua`)
 
 | Key | Mode | Action |
 |---|---|---|
@@ -86,18 +120,4 @@ Buffer-local mappings (active when LSP server is attached):
 | `<leader>dsx` | n | Step out |
 | `<leader>dr` | n | Open DAP REPL |
 | `<leader>dl` | n | Re-run last debug session |
-
-### Go Debug Configuration
-
-Custom launch configuration for `cmd/main.go`:
-
-```lua
-{
-  type = "go",
-  name = "Debug cmd/main.go",
-  request = "launch",
-  program = "${workspaceFolder}/cmd/main.go",
-}
-```
-
-Select **"Debug cmd/main.go"** when starting a debug session.
+| `<leader>dB` | n | Watch byte slice as string |

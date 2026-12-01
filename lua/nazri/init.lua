@@ -1,27 +1,31 @@
+-- Core editor config (options first so leader keys are set before plugins)
+require("nazri.config.options")
+require("nazri.config.keymaps")
+require("nazri.config.autocmds")
 
+-- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-	vim.fn.system({
-		"git",
-		"clone",
-		"--filter=blob:none",
-		"https://github.com/folke/lazy.nvim.git",
-		"--branch=stable",
-		lazypath,
-	})
+if not (vim.uv or vim.loop).fs_stat(lazypath) then
+  local out = vim.fn.system({
+    "git",
+    "clone",
+    "--filter=blob:none",
+    "--branch=stable",
+    "https://github.com/folke/lazy.nvim.git",
+    lazypath,
+  })
+  if vim.v.shell_error ~= 0 then
+    vim.api.nvim_echo({
+      { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
+      { out, "WarningMsg" },
+    }, true, {})
+  end
 end
 vim.opt.rtp:prepend(lazypath)
 
-require("nazri.remap")
-
-require("lazy").setup("nazri.plugins")
-require("nazri.lsp")
-require("nazri.set")
-
-vim.api.nvim_set_hl(0, "Normal", { bg = "NONE", ctermbg = "NONE" })
-vim.api.nvim_set_hl(0, "NormalFloat", { bg = "NONE", ctermbg = "NONE" })
-vim.api.nvim_set_hl(0, "FloatBorder", { bg = "NONE", ctermbg = "NONE" })
-vim.api.nvim_set_hl(0, "Pmenu", { bg = "NONE", ctermbg = "NONE" })
-
-
---print("hello from the nazri")
+-- Auto-load every plugin spec under lua/nazri/plugins/
+require("lazy").setup({
+  spec = {
+    { import = "nazri.plugins" },
+  },
+})

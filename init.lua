@@ -1,2 +1,1 @@
 require("nazri")
---print("hello")
