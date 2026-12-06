@@ -18,7 +18,17 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 apply_transparency()
 
 local function apply_lsp_code_actions(bufnr, client, kinds)
-  local params = vim.lsp.util.make_range_params(bufnr, client.offset_encoding)
+  -- make_range_params() takes a window id, not a buffer number. BufWritePre
+  -- may run for a buffer that is not shown in the current (or any valid) window.
+  -- Source actions operate on the document, so send a whole-document range.
+  local line_count = vim.api.nvim_buf_line_count(bufnr)
+  local params = {
+    textDocument = vim.lsp.util.make_text_document_params(bufnr),
+    range = {
+      start = { line = 0, character = 0 },
+      ['end'] = { line = line_count, character = 0 },
+    },
+  }
   params.context = { only = kinds }
 
   local ok, results = pcall(vim.lsp.buf_request_sync, bufnr, "textDocument/codeAction", params, 3000)
