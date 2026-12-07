@@ -2,7 +2,8 @@
 require("nazri.config.options")
 require("nazri.config.keymaps")
 require("nazri.config.autocmds")
-
+-- config 
+vim.opt.virtualedit="onemore"
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
